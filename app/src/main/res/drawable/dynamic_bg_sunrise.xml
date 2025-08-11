@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Warm sunrise magic -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#FF7F50"
+                android:centerColor="#FF6B6B"
+                android:endColor="#4ECDC4"
+                android:angle="135" />
+        </shape>
+    </item>
+    <!-- Sun glow effect -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#44FFFF00"
+                android:centerColor="#00000000"
+                android:endColor="#22FF8A65"
+                android:type="radial"
+                android:gradientRadius="200dp"
+                android:centerX="0.7"
+                android:centerY="0.2" />
+        </shape>
+    </item>
+    <!-- Golden glow overlay -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#33FF8A65"
+                android:centerColor="#00000000"
+                android:endColor="#22FF6B6B"
+                android:angle="270" />
+        </shape>
+    </item>
+</layer-list>

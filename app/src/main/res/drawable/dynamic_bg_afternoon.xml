@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Warm golden afternoon -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#FDCB6E"
+                android:centerColor="#E17055"
+                android:endColor="#A29BFE"
+                android:angle="135" />
+        </shape>
+    </item>
+    <!-- Warm afternoon glow -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#22FDCB6E"
+                android:centerColor="#00000000"
+                android:endColor="#15E17055"
+                android:type="radial"
+                android:gradientRadius="160dp"
+                android:centerX="0.6"
+                android:centerY="0.4" />
+        </shape>
+    </item>
+    <!-- Gentle warmth -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#11FDCB6E"
+                android:centerColor="#00000000"
+                android:endColor="#22E17055"
+                android:angle="90" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:maxHeight="600dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/card_background"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Settings"
+            android:textSize="24sp"
+            android:textColor="#FFFFFF"
+            android:fontFamily="sans-serif-medium"
+            android:layout_marginBottom="20dp" />
+
+        <!-- Location Settings -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Default Location"
+                android:textSize="16sp"
+                android:textColor="#E0E0E0"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/settings_location_input"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/spinner_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#888888"
+                android:hint="Corfu, Greece"
+                android:fontFamily="sans-serif-medium"
+                android:inputType="text" />
+
+        </LinearLayout>
+
+        <!-- Current Weather Display -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/card_background"
+            android:padding="16dp"
+            android:layout_marginTop="12dp">
+
+            <TextView
+                android:id="@+id/settings_weather_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="--°C • --"
+                android:textSize="18sp"
+                android:textColor="#FFFFFF"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/settings_location_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Current Location"
+                android:textSize="14sp"
+                android:textColor="#CCCCCC"
+                android:fontFamily="sans-serif" />
+
+        </LinearLayout>
+
+        <!-- Auto-start Settings -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Default Action"
+                android:textSize="16sp"
+                android:textColor="#E0E0E0"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginBottom="8dp" />
+
+            <Spinner
+                android:id="@+id/settings_action_spinner"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/spinner_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:popupBackground="@drawable/spinner_popup_background"
+                android:layout_marginBottom="20dp" />
+
+        </LinearLayout>
+
+        <!-- Background Test Section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Test Backgrounds"
+            android:textSize="18sp"
+            android:textColor="#E0E0E0"
+            android:fontFamily="sans-serif-medium"
+            android:layout_marginBottom="8dp" />
+
+        <!-- First row of background test buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="8dp">
+
+            <Button
+                android:id="@+id/settings_test_midnight"
+                android:layout_width="60dp"
+                android:layout_height="40dp"
+                android:text="00-03"
+                android:textSize="10sp"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/timer_button_background"
+                android:layout_margin="2dp"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/settings_test_predawn"
+                android:layout_width="60dp"
+                android:layout_height="40dp"
+                android:text="04-05"
+                android:textSize="10sp"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/timer_button_background"
+                android:layout_margin="2dp"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/settings_test_sunrise"
+                android:layout_width="60dp"
+                android:layout_height="40dp"
+                android:text="06-07"
+                android:textSize="10sp"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/timer_button_background"
+                android:layout_margin="2dp"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/settings_test_morning"
+                android:layout_width="60dp"
+                android:layout_height="40dp"
+                android:text="08-11"
+                android:textSize="10sp"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/timer_button_background"
+                android:layout_margin="2dp"
+                android:stateListAnimator="@null" />
+
+        </LinearLayout>
+
+        <!-- Second row of background test buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="20dp">
+
+            <Button
+                android:id="@+id/settings_test_afternoon"
+                android:layout_width="60dp"
+                android:layout_height="40dp"
+                android:text="12-16"
+                android:textSize="10sp"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/timer_button_background"
+                android:layout_margin="2dp"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/settings_test_sunset"
+                android:layout_width="60dp"
+                android:layout_height="40dp"
+                android:text="17-18"
+                android:textSize="10sp"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/timer_button_background"
+                android:layout_margin="2dp"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/settings_test_dusk"
+                android:layout_width="60dp"
+                android:layout_height="40dp"
+                android:text="19-20"
+                android:textSize="10sp"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/timer_button_background"
+                android:layout_margin="2dp"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/settings_test_night"
+                android:layout_width="60dp"
+                android:layout_height="40dp"
+                android:text="21-23"
+                android:textSize="10sp"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/timer_button_background"
+                android:layout_margin="2dp"
+                android:stateListAnimator="@null" />
+
+        </LinearLayout>
+
+        <!-- Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end">
+
+            <Button
+                android:id="@+id/cancel_settings_button"
+                android:layout_width="100dp"
+                android:layout_height="40dp"
+                android:text="Cancel"
+                android:textSize="14sp"
+                android:textColor="#FFFFFF"
+                android:fontFamily="sans-serif-medium"
+                android:background="@drawable/cancel_button_background"
+                android:layout_marginEnd="10dp"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/save_settings_button"
+                android:layout_width="100dp"
+                android:layout_height="40dp"
+                android:text="Save"
+                android:textSize="14sp"
+                android:textColor="#FFFFFF"
+                android:fontFamily="sans-serif-medium"
+                android:background="@drawable/timer_button_background"
+                android:stateListAnimator="@null" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView> 

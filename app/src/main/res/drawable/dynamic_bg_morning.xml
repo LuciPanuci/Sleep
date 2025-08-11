@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Fresh morning energy -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#74B9FF"
+                android:centerColor="#0984E3"
+                android:endColor="#00CEC9"
+                android:angle="135" />
+        </shape>
+    </item>
+    <!-- Fresh radial accent -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#1100CEC9"
+                android:centerColor="#00000000"
+                android:endColor="#1574B9FF"
+                android:type="radial"
+                android:gradientRadius="180dp"
+                android:centerX="0.3"
+                android:centerY="0.7" />
+        </shape>
+    </item>
+    <!-- Bright clarity overlay -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#22FFFFFF"
+                android:centerColor="#00000000"
+                android:endColor="#1100CEC9"
+                android:angle="90" />
+        </shape>
+    </item>
+</layer-list>

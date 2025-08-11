@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dream xmlns:android="http://schemas.android.com/apk/res/android">
+    <settings>
+        <setting
+            android:name="show_clock"
+            android:value="true" />
+        <setting
+            android:name="show_weather"
+            android:value="true" />
+    </settings>
+</dream> 

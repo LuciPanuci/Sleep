@@ -1,0 +1,43 @@
+#!/bin/bash
+
+echo "Testing SleepTimer Floating Widget Implementation"
+echo "================================================"
+
+echo "1. Checking if app is installed..."
+adb shell pm list packages | grep tvtimer
+
+echo ""
+echo "2. Testing Floating Widget Service..."
+echo "Starting FloatingTimerService..."
+adb shell am startservice -n com.tvtimer.app/.FloatingTimerService --es action SHOW
+
+echo ""
+echo "3. Manual Testing Instructions:"
+echo "   - Open SleepTimer app"
+echo "   - Press the 'FW' button (Floating Widget) in the top right"
+echo "   - A small circular widget should appear in the top right corner"
+echo "   - Click/tap the widget to expand it"
+echo "   - In expanded mode, you can:"
+echo "     * See current timer status"
+echo "     * Use quick timer buttons (15, 30, 60 minutes)"
+echo "     * Add 10 minutes to existing timer"
+echo "     * Cancel current timer"
+echo "     * Drag the widget around the screen"
+echo "   - Click the minus button to collapse it back"
+echo ""
+echo "4. Testing Timer Integration:"
+echo "   - Start a timer from the main app"
+echo "   - The floating widget should show the timer countdown"
+echo "   - Use the floating widget to add time or cancel"
+echo "   - Changes should sync with the main app"
+echo ""
+echo "5. Testing Overlay Permissions:"
+echo "   - If the widget doesn't appear, check overlay permissions:"
+echo "   - Go to Settings > Apps > SleepTimer > Permissions"
+echo "   - Enable 'Display over other apps'"
+echo ""
+echo "6. Testing Dragging:"
+echo "   - Long press and drag the widget to move it around"
+echo "   - Short tap should expand/collapse"
+echo ""
+echo "Test completed!" 

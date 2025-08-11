@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Epic sunset drama -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#FF7675"
+                android:centerColor="#FD79A8"
+                android:endColor="#6C5CE7"
+                android:angle="135" />
+        </shape>
+    </item>
+    <!-- Dreamy sunset aura -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#44FF7675"
+                android:centerColor="#00000000"
+                android:endColor="#33FD79A8"
+                android:type="radial"
+                android:gradientRadius="220dp"
+                android:centerX="0.8"
+                android:centerY="0.6" />
+        </shape>
+    </item>
+    <!-- Romantic sunset glow -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#44FF6B9D"
+                android:centerColor="#00000000"
+                android:endColor="#33FD79A8"
+                android:angle="270" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Mysterious dusk transition -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#2D3436"
+                android:centerColor="#636E72"
+                android:endColor="#74B9FF"
+                android:angle="135" />
+        </shape>
+    </item>
+    <!-- Twilight soft glow -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#2274B9FF"
+                android:centerColor="#00000000"
+                android:endColor="#15636E72"
+                android:type="radial"
+                android:gradientRadius="140dp"
+                android:centerX="0.2"
+                android:centerY="0.8" />
+        </shape>
+    </item>
+    <!-- Deep evening approach -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#66000000"
+                android:centerColor="#22000000"
+                android:endColor="#11636E72"
+                android:angle="90" />
+        </shape>
+    </item>
+</layer-list>

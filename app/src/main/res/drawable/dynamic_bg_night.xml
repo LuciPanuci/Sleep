@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Deep peaceful night -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#0B1426"
+                android:centerColor="#1E3A8A"
+                android:endColor="#312E81"
+                android:angle="135" />
+        </shape>
+    </item>
+    <!-- Scattered glowing effects using radial gradients -->
+    <item>
+        <shape>
+            <gradient
+                android:type="radial"
+                android:gradientRadius="40dp"
+                android:centerX="0.2"
+                android:centerY="0.3"
+                android:startColor="#08FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:type="radial"
+                android:gradientRadius="25dp"
+                android:centerX="0.8"
+                android:centerY="0.2"
+                android:startColor="#0BFFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:type="radial"
+                android:gradientRadius="15dp"
+                android:centerX="0.7"
+                android:centerY="0.8"
+                android:startColor="#06FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:type="radial"
+                android:gradientRadius="30dp"
+                android:centerX="0.3"
+                android:centerY="0.7"
+                android:startColor="#09FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+    <!-- Subtle night accent gradient -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#33312E81"
+                android:centerColor="#00000000"
+                android:endColor="#221E3A8A"
+                android:angle="135" />
+        </shape>
+    </item>
+    <!-- Serene sleep-inducing overlay -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#88000000"
+                android:centerColor="#22000000"
+                android:endColor="#11312E81"
+                android:angle="90" />
+        </shape>
+    </item>
+</layer-list>

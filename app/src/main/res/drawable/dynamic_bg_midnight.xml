@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Deepest midnight tranquility -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#0C0C0C"
+                android:centerColor="#1A1A2E"
+                android:endColor="#16213E"
+                android:angle="135" />
+        </shape>
+    </item>
+    <!-- Deep space minimal glow -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#2216213E"
+                android:centerColor="#00000000"
+                android:endColor="#111A1A2E"
+                android:type="radial"
+                android:gradientRadius="100dp"
+                android:centerX="0.5"
+                android:centerY="0.5" />
+        </shape>
+    </item>
+    <!-- Ultra-deep sleep vibe -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#99000000"
+                android:centerColor="#33000000"
+                android:endColor="#1116213E"
+                android:angle="90" />
+        </shape>
+    </item>
+</layer-list>
