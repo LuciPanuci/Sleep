@@ -21,14 +21,25 @@ Set a timer, drift off, and your TV handles the rest with a beautiful dynamic sc
 
 ### Prerequisites
 - Android TV device (Android 6.0+)
-- ADB (Android Debug Bridge) for wireless installation
 
-### Setup
+### Installation Options
+
+#### Option 1: Basic Installation (No Floating Widget)
+- Install the APK directly on your device
+- All features work except the floating timer widget
+
+#### Option 2: Full Features (With Floating Widget)
+- ADB (Android Debug Bridge) for wireless installation
+- Developer Options enabled on your Android TV
+
+### Setup for Full Features
 1. Enable Developer Options on your Android TV
 2. Enable Wireless Debugging
 3. Connect via ADB: `adb connect YOUR_TV_IP:5555`
 4. Install the APK: `adb install app-release.apk`
 5. Grant overlay permission: `adb shell appops set com.tvtimer.app SYSTEM_ALERT_WINDOW allow`
+
+**Note:** The floating widget requires the overlay permission. Without it, the app works normally but the widget won't appear on top of other apps.
 
 ## Usage
 
