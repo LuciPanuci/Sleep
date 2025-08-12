@@ -6,6 +6,8 @@ import android.content.BroadcastReceiver
 import android.content.IntentFilter
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Spinner
@@ -36,6 +38,7 @@ class MainActivity : Activity() {
     private lateinit var dynamicBackground: View
 
     private lateinit var prefs: SharedPreferences
+    private lateinit var alarmManager: AlarmManager
     private var countDownTimer: CountDownTimer? = null
     private var isTimerRunning = false
     private var timerEndTime: Long = 0
@@ -43,6 +46,7 @@ class MainActivity : Activity() {
     private var debugMode: Boolean = false // Set to false for production
     private var currentTimerDuration: Long = 0
     private var timeTickReceiver: BroadcastReceiver? = null
+    private var timerPendingIntent: PendingIntent? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +65,7 @@ class MainActivity : Activity() {
         dynamicBackground = findViewById(R.id.dynamic_background)
 
         prefs = getSharedPreferences("SleepTimerPrefs", MODE_PRIVATE)
+        alarmManager = getSystemService(ALARM_SERVICE) as AlarmManager
 
         setupActionSpinner()
         setupButtons()
@@ -68,14 +73,26 @@ class MainActivity : Activity() {
         loadSettings()
         fetchAndShowWeather()
 
+        // Register broadcast receiver for timer events from floating widget
+        val filter = IntentFilter().apply {
+            addAction("TIMER_STARTED")
+            addAction("TIMER_CANCELLED")
+            addAction("TIMER_FINISHED")
+            addAction("TIMER_UPDATED")
+        }
+        registerReceiver(timerEventReceiver, filter)
+
         // Restore timer if it was running
         checkForRunningTimer()
     }
 
     override fun onResume() {
         super.onResume()
+        Log.d("SleepTimer", "MainActivity resumed")
+        
         // Check if timer is still running when app comes back to foreground
         checkForRunningTimer()
+        
         // Listen for time changes to refresh dynamic background
         if (timeTickReceiver == null) {
             timeTickReceiver = object : BroadcastReceiver() {
@@ -97,32 +114,133 @@ class MainActivity : Activity() {
             if (timeTickReceiver != null) unregisterReceiver(timeTickReceiver)
         } catch (_: Exception) {}
     }
-
-    private fun checkForRunningTimer() {
-        // Restore from prefs first in case Activity was recreated (e.g., after permission screen)
-        val savedEndTime = prefs.getLong("timer_end_time", 0L)
-        if (savedEndTime > System.currentTimeMillis()) {
-            timerEndTime = savedEndTime
-            val remainingTime = savedEndTime - System.currentTimeMillis()
-            startTimerWithRemainingTime(remainingTime)
-            return
-        }
-
-        if (timerEndTime > 0 && System.currentTimeMillis() < timerEndTime) {
-            // Timer is still running, restore it
-            val remainingTime = timerEndTime - System.currentTimeMillis()
-            selectedAction = actionSpinner.selectedItemPosition
-            startTimerWithRemainingTime(remainingTime)
-        } else if (timerEndTime > 0 && System.currentTimeMillis() >= timerEndTime) {
-            // Timer finished while app was in background
-            executeSelectedAction()
+    
+    override fun onDestroy() {
+        super.onDestroy()
+        try {
+            unregisterReceiver(timerEventReceiver)
+        } catch (_: Exception) {}
+    }
+    
+    // Broadcast receiver for timer events from floating widget
+    private val timerEventReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: Intent?) {
+            when (intent?.action) {
+                "TIMER_STARTED" -> {
+                    val remainingTime = intent.getLongExtra("remaining_time", 0)
+                    val endTime = intent.getLongExtra("end_time", 0)
+                    if (endTime > 0) {
+                        timerEndTime = endTime
+                        val savedAction = prefs.getInt("selected_action", 2)
+                        selectedAction = savedAction
+                        actionSpinner.setSelection(selectedAction)
+                        
+                        // Show timer UI
+                        findViewById<View>(R.id.main_content).visibility = View.GONE
+                        timerContainer.visibility = View.VISIBLE
+                        
+                        Log.d("SleepTimer", "Timer started from floating widget, end time: $timerEndTime")
+                    }
+                }
+                "TIMER_CANCELLED" -> {
+                    Log.d("SleepTimer", "Timer cancelled from floating widget")
+                    // Timer was cancelled by floating widget, update UI
+                    findViewById<View>(R.id.main_content).visibility = View.VISIBLE
+                    timerContainer.visibility = View.GONE
+                }
+                "TIMER_FINISHED" -> {
+                    Log.d("SleepTimer", "Timer finished from floating widget")
+                    // Timer finished in floating widget, execute action
+                    val savedAction = prefs.getInt("selected_action", 2)
+                    selectedAction = savedAction
+                    executeSelectedAction()
+                }
+                "TIMER_UPDATED" -> {
+                    val remainingTime = intent.getLongExtra("remaining_time", 0)
+                    val endTime = intent.getLongExtra("end_time", 0)
+                    if (endTime > 0) {
+                        timerEndTime = endTime
+                        Log.d("SleepTimer", "Timer updated from floating widget, end time: $timerEndTime")
+                    }
+                }
+            }
         }
     }
 
+    private fun checkForRunningTimer() {
+        Log.d("SleepTimer", "Checking for running timer...")
+        
+        // Restore from prefs first in case Activity was recreated
+        val savedEndTime = prefs.getLong("timer_end_time", 0L)
+        val savedAction = prefs.getInt("selected_action", 2) // Default to screensaver
+        val savedDuration = prefs.getLong("timer_duration", 0L)
+        
+        Log.d("SleepTimer", "Saved end time: $savedEndTime, current time: ${System.currentTimeMillis()}")
+        
+        if (savedEndTime > System.currentTimeMillis()) {
+            // Timer is still running, restore it
+            timerEndTime = savedEndTime
+            selectedAction = savedAction
+            currentTimerDuration = savedDuration
+            val remainingTime = savedEndTime - System.currentTimeMillis()
+            
+            Log.d("SleepTimer", "Restoring timer with $remainingTime ms remaining")
+            
+            // Restore the alarm
+            setAlarm(timerEndTime)
+            
+            // Start UI timer for display
+            countDownTimer?.cancel()
+            countDownTimer = object : CountDownTimer(remainingTime, 1000) {
+                override fun onTick(millisUntilFinished: Long) {
+                    val minutesLeft = millisUntilFinished / 60000
+                    val secondsLeft = (millisUntilFinished % 60000) / 1000
+                    timerDisplay.text = String.format("%02d:%02d", minutesLeft, secondsLeft)
+                }
+
+                override fun onFinish() {
+                    Log.d("SleepTimer", "UI timer finished after restore")
+                    timerEndTime = 0
+                    isTimerRunning = false
+                    findViewById<View>(R.id.main_content).visibility = View.VISIBLE
+                    timerContainer.visibility = View.GONE
+                }
+            }.start()
+            
+            isTimerRunning = true
+            findViewById<View>(R.id.main_content).visibility = View.GONE
+            timerContainer.visibility = View.VISIBLE
+            
+            // Update UI to show timer is running
+            actionSpinner.setSelection(selectedAction)
+            return
+        } else if (savedEndTime > 0 && System.currentTimeMillis() >= savedEndTime) {
+            // Timer finished while app was in background
+            Log.d("SleepTimer", "Timer finished while app was in background, executing action")
+            selectedAction = savedAction
+            executeSelectedAction()
+            return
+        }
+
+        // No running timer found
+        Log.d("SleepTimer", "No running timer found")
+        timerEndTime = 0
+        isTimerRunning = false
+    }
+
     private fun startTimerWithRemainingTime(remainingMillis: Long) {
-        // Cancel only the running countdown without changing UI visibility/state
+        Log.d("SleepTimer", "Starting timer with remaining time: $remainingMillis ms")
+        
+        // Cancel any existing alarm
+        cancelAlarm()
+        
+        // Cancel the UI countdown timer
         countDownTimer?.cancel()
 
+        // Set the system alarm that will survive app kills
+        setAlarm(timerEndTime)
+
+        // Start UI countdown timer for display purposes
         countDownTimer = object : CountDownTimer(remainingMillis, 1000) {
             override fun onTick(millisUntilFinished: Long) {
                 val minutesLeft = millisUntilFinished / 60000
@@ -131,8 +249,12 @@ class MainActivity : Activity() {
             }
 
             override fun onFinish() {
-                timerEndTime = 0 // Reset
-                executeSelectedAction()
+                Log.d("SleepTimer", "UI timer finished in MainActivity")
+                // Don't execute action here - let the AlarmManager handle it
+                timerEndTime = 0
+                isTimerRunning = false
+                findViewById<View>(R.id.main_content).visibility = View.VISIBLE
+                timerContainer.visibility = View.GONE
             }
         }.start()
 
@@ -141,6 +263,41 @@ class MainActivity : Activity() {
         // Hide main content and show full-screen timer
         findViewById<View>(R.id.main_content).visibility = View.GONE
         timerContainer.visibility = View.VISIBLE
+    }
+    
+    private fun setAlarm(endTime: Long) {
+        try {
+            val intent = Intent("com.tvtimer.app.TIMER_COMPLETED")
+            val pendingIntent = PendingIntent.getBroadcast(
+                this, 
+                0, 
+                intent, 
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            timerPendingIntent = pendingIntent
+            
+            // Use setExactAndAllowWhileIdle for precise timing that survives doze mode
+            alarmManager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                endTime,
+                pendingIntent
+            )
+            
+            Log.d("SleepTimer", "Alarm set for: $endTime (${endTime - System.currentTimeMillis()} ms from now)")
+        } catch (e: Exception) {
+            Log.e("SleepTimer", "Failed to set alarm", e)
+        }
+    }
+    
+    private fun cancelAlarm() {
+        try {
+            timerPendingIntent?.let { pendingIntent ->
+                alarmManager.cancel(pendingIntent)
+                Log.d("SleepTimer", "Alarm cancelled")
+            }
+        } catch (e: Exception) {
+            Log.e("SleepTimer", "Failed to cancel alarm", e)
+        }
     }
 
     private fun setupActionSpinner() {
@@ -229,6 +386,17 @@ class MainActivity : Activity() {
         
         dialogView.findViewById<Button>(R.id.cancel_settings_button).setOnClickListener {
             dialog.dismiss()
+        }
+        
+        // Support button click handler
+        dialogView.findViewById<Button>(R.id.support_button).setOnClickListener {
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/lucipanuc"))
+                startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(this, "Could not open support page", Toast.LENGTH_SHORT).show()
+                Log.e("SleepTimer", "Error opening support page", e)
+            }
         }
         
         dialog.show()
@@ -322,7 +490,14 @@ class MainActivity : Activity() {
             currentTimerDuration = durationMillis
             timerEndTime = System.currentTimeMillis() + durationMillis
 
-            Log.d("SleepTimer", "Starting timer for ${if (debugMode) minutes else minutes * 60} seconds")
+            // CRITICAL FIX: Save timer state to SharedPreferences
+            prefs.edit()
+                .putLong("timer_end_time", timerEndTime)
+                .putInt("selected_action", selectedAction)
+                .putLong("timer_duration", durationMillis)
+                .apply()
+
+            Log.d("SleepTimer", "Starting timer for ${if (debugMode) minutes else minutes * 60} seconds, end time: $timerEndTime")
             startTimerWithRemainingTime(durationMillis)
             updateDynamicBackground()
             fetchAndShowWeather()
@@ -330,6 +505,7 @@ class MainActivity : Activity() {
             // Notify floating widget
             val intent = Intent("TIMER_STARTED")
             intent.putExtra("remaining_time", durationMillis)
+            intent.putExtra("end_time", timerEndTime)
             sendBroadcast(intent)
             
             // Auto-show floating widget when timer starts
@@ -355,15 +531,40 @@ class MainActivity : Activity() {
                 val remaining = timerEndTime - System.currentTimeMillis()
                 currentTimerDuration = remaining
                 
-                // Restart timer with remaining time
-                startTimerWithRemainingTime(remaining)
+                // CRITICAL FIX: Update saved timer state
+                prefs.edit()
+                    .putLong("timer_end_time", timerEndTime)
+                    .putLong("timer_duration", remaining)
+                    .apply()
+                
+                // Update the alarm with new end time
+                setAlarm(timerEndTime)
+                
+                // Restart UI timer with remaining time
+                countDownTimer?.cancel()
+                countDownTimer = object : CountDownTimer(remaining, 1000) {
+                    override fun onTick(millisUntilFinished: Long) {
+                        val minutesLeft = millisUntilFinished / 60000
+                        val secondsLeft = (millisUntilFinished % 60000) / 1000
+                        timerDisplay.text = String.format("%02d:%02d", minutesLeft, secondsLeft)
+                    }
+
+                    override fun onFinish() {
+                        Log.d("SleepTimer", "UI timer finished after adding time")
+                        timerEndTime = 0
+                        isTimerRunning = false
+                        findViewById<View>(R.id.main_content).visibility = View.VISIBLE
+                        timerContainer.visibility = View.GONE
+                    }
+                }.start()
                 
                 // Notify floating widget about timer update
                 val intent = Intent("TIMER_UPDATED")
                 intent.putExtra("remaining_time", remaining)
+                intent.putExtra("end_time", timerEndTime)
                 sendBroadcast(intent)
                 
-                Log.d("SleepTimer", "Added 10 minutes to timer")
+                Log.d("SleepTimer", "Added 10 minutes to timer, new end time: $timerEndTime")
                 Toast.makeText(this, "+10 minutes added", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 Log.e("SleepTimer", "Error adding 10 minutes", e)
@@ -420,10 +621,20 @@ class MainActivity : Activity() {
     }
 
     private fun cancelTimer() {
+        Log.d("SleepTimer", "Cancelling timer")
+        
         countDownTimer?.cancel()
+        cancelAlarm()
         isTimerRunning = false
-        timerEndTime = 0 // Reset the end time
+        timerEndTime = 0
         currentTimerDuration = 0
+        
+        // CRITICAL FIX: Clear saved timer state from SharedPreferences
+        prefs.edit()
+            .remove("timer_end_time")
+            .remove("selected_action")
+            .remove("timer_duration")
+            .apply()
         
         // Show main content and hide timer
         findViewById<View>(R.id.main_content).visibility = View.VISIBLE
@@ -438,6 +649,8 @@ class MainActivity : Activity() {
         
         // Notify floating widget
         sendBroadcast(Intent("TIMER_CANCELLED"))
+        
+        Log.d("SleepTimer", "Timer cancelled successfully")
     }
 
     private fun executeSelectedAction() {
@@ -459,9 +672,20 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Failed to execute: $actionName", Toast.LENGTH_LONG).show()
         }
         
+        // CRITICAL FIX: Clear saved timer state after execution
+        prefs.edit()
+            .remove("timer_end_time")
+            .remove("selected_action")
+            .remove("timer_duration")
+            .apply()
+        
         // Reset timer state
         timerEndTime = 0
+        isTimerRunning = false
+        currentTimerDuration = 0
         timerContainer.visibility = View.GONE
+        
+        Log.d("SleepTimer", "Timer execution completed, state cleared")
     }
 
     private fun shutdownTV() {

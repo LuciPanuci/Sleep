@@ -20,6 +20,8 @@
             android:fontFamily="sans-serif-medium"
             android:layout_marginBottom="20dp" />
 
+
+
         <!-- Location Settings -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -224,6 +226,48 @@
                 android:textColor="#FFFFFF"
                 android:background="@drawable/timer_button_background"
                 android:layout_margin="2dp"
+                android:stateListAnimator="@null" />
+
+        </LinearLayout>
+
+        <!-- Support Section -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/card_background"
+            android:padding="16dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Support the Developer"
+                android:textSize="16sp"
+                android:textColor="#E0E0E0"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="If you enjoy this app, consider supporting its development"
+                android:textSize="12sp"
+                android:textColor="#CCCCCC"
+                android:fontFamily="sans-serif"
+                android:gravity="center"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/support_button"
+                android:layout_width="120dp"
+                android:layout_height="40dp"
+                android:text="☕ Support"
+                android:textSize="14sp"
+                android:textColor="#FFFFFF"
+                android:fontFamily="sans-serif-medium"
+                android:background="@drawable/timer_button_background"
                 android:stateListAnimator="@null" />
 
         </LinearLayout>
