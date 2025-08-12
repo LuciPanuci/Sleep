@@ -15,7 +15,7 @@ Set a timer, drift off, and your TV handles the rest with a beautiful dynamic sc
 
 ## Screenshots
 
-*[Add screenshots here after taking them]*
+
 
 ## Installation
 
